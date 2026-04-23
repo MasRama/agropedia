@@ -1,32 +1,63 @@
-# Nara
+# Agropedia
 
-[![CI](https://github.com/MasRama/nara/actions/workflows/ci.yml/badge.svg)](https://github.com/MasRama/nara/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![License: ISC](https://img.shields.io/badge/License-ISC-yellow.svg)](./LICENSE)
 [![Node Version](https://img.shields.io/badge/node-%3E%3D20.0.0-brightgreen)](https://nodejs.org/)
+[![Built with Nara](https://img.shields.io/badge/built%20with-Nara-6c3fc5)](https://github.com/MasRama/nara)
 
-> High-performance TypeScript web framework combining **HyperExpress**, **Svelte 5**, and **Inertia.js** for building modern full-stack applications with exceptional developer experience.
+> Ensiklopedia digital tanaman sekolah yang terintegrasi dengan **QR code** untuk mendukung program **Adiwiyata**.
 
-## Philosophy
+Agropedia memungkinkan siswa dan pengunjung mengakses informasi tanaman di lingkungan sekolah hanya dengan memindai QR code yang terpasang di setiap tanaman. Admin dan guru dapat mengelola data tanaman lengkap dengan foto, deskripsi ilmiah, fun fact, dan lokasi tanam.
 
-Nara is designed for developers who want:
-- **Type safety** from database to frontend
-- **Performance** without compromising developer experience
-- **Batteries included** but not bloated
-- **Modern stack** with proven technologies
+---
+
+## Fitur
+
+- **Ensiklopedia publik** — katalog tanaman yang bisa diakses siapapun tanpa login
+- **QR Code per tanaman** — setiap tanaman punya halaman detail unik, siap di-scan
+- **Admin dashboard** — statistik ringkas jumlah tanaman, pengguna, dan traffic
+- **Manajemen tanaman** — CRUD lengkap dengan upload gambar, validasi konten, dan status publish/draft
+- **Kategori tanaman** — Obat, Hias, Pangan
+- **Export data** — laporan ke Excel dan dokumen Word per tanaman
+- **Backup ke Google Drive** — backup data langsung ke Drive
+- **Manajemen pengguna** — kelola akun admin
+- **Autentikasi** — login lokal + Google OAuth
+- **Rate limiting** — proteksi endpoint login/register
+
+---
+
+## Tech Stack
+
+| Layer | Teknologi |
+|-------|-----------|
+| Runtime | Node.js >= 20 |
+| Framework | [Nara](https://github.com/MasRama/nara) (HyperExpress + Svelte 5 + Inertia.js) |
+| Language | TypeScript (strict) |
+| Database | SQLite via Knex |
+| Frontend | Svelte 5 + Tailwind CSS |
+| UI Components | bits-ui |
+| Auth | Session-based + Google OAuth 2.0 |
+| Export | ExcelJS + docx |
+| QR Code | qrcode |
+| Image Processing | sharp |
+| Logging | Pino |
+
+---
 
 ## Requirements
 
-- **Node.js** >= 20.0.0 (see `.nvmrc`)
-- **SQLite** (built-in, no separate installation needed)
-- **npm** or **pnpm**
+- **Node.js** >= 20.0.0
+- **npm**
+- **SQLite** (built-in, tidak perlu instalasi terpisah)
+
+---
 
 ## Quick Start
 
-### 1. Clone the repository
+### 1. Clone repositori
 
 ```bash
-git clone https://github.com/MasRama/nara.git my-app
-cd my-app
+git clone <url-repo> agropedia
+cd agropedia
 ```
 
 ### 2. Install dependencies
@@ -35,158 +66,13 @@ cd my-app
 npm install
 ```
 
-### 3. Configure environment
+### 3. Konfigurasi environment
 
 ```bash
 cp .env.example .env
-# Edit .env with your settings
 ```
 
-### 4. Run migrations
-
-```bash
-node nara db:migrate
-```
-
-### 5. Seed database (optional)
-
-```bash
-node nara db:seed
-```
-
-### 6. Start development server
-
-```bash
-npm run dev
-```
-
-The application will be available at:
-- **Application**: http://localhost:5555
-- **Vite Dev Server**: http://localhost:5173
-
-## Project Structure
-
-```
-my-app/
-├── app/
-│   ├── authorization/    # RBAC Gates & Policies
-│   ├── config/          # Configuration & constants
-│   ├── controllers/     # HTTP request handlers
-│   ├── core/            # Framework core (Router, App, Errors)
-│   ├── events/          # Event system & listeners
-│   ├── helpers/         # Utility functions
-│   ├── middlewares/     # HTTP middlewares
-│   ├── models/          # Database models (Active Record)
-│   ├── services/        # Business logic services
-│   └── validators/      # Input validation schemas
-├── commands/            # CLI commands
-├── database/            # SQLite database files
-├── migrations/          # Database migrations
-├── resources/
-│   ├── js/             # Svelte components & pages
-│   ├── views/          # HTML templates
-│   └── css/            # Stylesheets
-├── routes/             # Route definitions
-├── seeds/              # Database seeders
-├── public/             # Static assets
-├── storage/            # File uploads
-└── logs/               # Application logs
-```
-
-## Key Features
-
-### Type-Safe Routing
-
-Full TypeScript support from request to response:
-
-```typescript
-// routes/web.ts
-Route.get('/users', [Auth, AdminOnly], UserController.index);
-Route.post('/users', [Auth], UserController.store);
-
-// Type-safe request handlers
-class UserController extends BaseController {
-  public async store(req: NaraRequest, res: NaraResponse) {
-    const data = await this.getBody(req, CreateUserSchema);
-    const user = await User.create(data);
-    return jsonCreated(res, 'User created', user);
-  }
-}
-```
-
-### Active Record Models
-
-Clean database operations with automatic timestamps:
-
-```typescript
-// Find operations
-const user = await User.findById(id);
-const user = await User.findByEmail(email);
-
-// CRUD operations
-const user = await User.create({ name, email, password });
-await User.update(id, { name: 'New Name' });
-await User.delete(id);
-
-// Query builder
-const users = await User.query()
-  .where('is_verified', true)
-  .orderBy('created_at', 'desc');
-```
-
-### Built-in Security
-
-Production-ready security out of the box:
-
-- **CSRF Protection** - Double Submit Cookie pattern
-- **Rate Limiting** - Sliding window per IP/user
-- **Login Throttling** - Account lockout after failed attempts
-- **Input Sanitization** - XSS protection via DOMPurify
-- **Security Headers** - HSTS, CSP, X-Frame-Options
-- **Request ID** - Distributed tracing for debugging
-
-### Event System
-
-Decoupled architecture with async events:
-
-```typescript
-// Dispatch events
-await event(new UserRegistered({ user }));
-
-// Register listeners
-eventDispatcher.on(UserRegistered, async (event) => {
-  await sendWelcomeEmail(event.payload.user);
-});
-```
-
-### CLI Scaffolding
-
-21+ commands to speed up development:
-
-```bash
-# Create resources
-node nara make:controller UserController
-node nara make:model Post
-node nara make:migration create_posts_table
-node nara make:validator CreatePost
-
-# Database operations
-node nara db:migrate              # Run pending migrations
-node nara db:rollback             # Rollback last batch
-node nara db:fresh --seed         # Reset & seed database
-node nara db:status               # Check migration status
-
-# Development helpers
-node nara doctor                  # Check project health
-node nara generate:types          # Sync types to frontend
-node nara lint                    # TypeScript type check
-```
-
-## Configuration
-
-### Environment Variables
-
-Copy `.env.example` to `.env` and configure:
+Edit `.env` sesuai kebutuhan:
 
 ```env
 # Server
@@ -194,7 +80,6 @@ NODE_ENV=development
 PORT=5555
 VITE_PORT=5173
 APP_URL=http://localhost:5555
-HAS_CERTIFICATE=false
 
 # Database
 DB_CONNECTION=development
@@ -203,83 +88,224 @@ DB_FILE=database/dev.sqlite3
 # Logging
 LOG_LEVEL=debug
 
-# Google OAuth (optional)
+# Google OAuth (opsional)
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 GOOGLE_REDIRECT_URI=http://localhost:5555/google/callback
 ```
 
-## Deployment
-
-### Using Docker
+### 4. Jalankan migrasi
 
 ```bash
-# Build image
-docker build -t nara-app .
-
-# Run container
-docker run -p 5555:5555 -p 5173:5173 nara-app
+node nara db:migrate
 ```
 
-### Manual Deployment
+### 5. Seed database (opsional)
 
 ```bash
-# Build for production
-npm run build
-
-# Start production server
-npm start
+node nara db:seed
 ```
 
-### Production Checklist
+### 6. Jalankan development server
 
-- [ ] Set `NODE_ENV=production`
-- [ ] Configure proper `LOG_LEVEL` (info or warn)
-- [ ] Set up SSL certificate (`HAS_CERTIFICATE=true`)
-- [ ] Run migrations: `node nara db:migrate`
-- [ ] Enable rate limiting in `App.ts`
-- [ ] Review security headers configuration
-
-## Development
-
-### Scripts
-
-| Script | Description |
-|--------|-------------|
-| `npm run dev` | Start development server with hot reload |
-| `npm run build` | Build for production |
-| `npm start` | Start production server |
-| `npm run lint` | Run TypeScript type check |
-
-### Path Aliases
-
-Import using aliases (configured in `tsconfig.json`):
-
-```typescript
-import { BaseController } from '@core';
-import { User } from '@models';
-import { Logger } from '@services';
-import Auth from '@middlewares/auth';
+```bash
+npm run dev
 ```
 
-## Roadmap
-
-See [TODO.md](./TODO.md) for planned features and improvements.
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'feat: add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](./LICENSE) file for details.
+Aplikasi berjalan di:
+- **App**: http://localhost:5555
+- **Vite Dev Server**: http://localhost:5173
 
 ---
 
-Built with ❤️ by [MasRama](https://github.com/MasRama)
+## Struktur Proyek
+
+```
+agropedia/
+├── app/
+│   ├── controllers/        # HTTP handlers
+│   │   ├── AuthController.ts
+│   │   ├── DashboardController.ts
+│   │   ├── ExportController.ts
+│   │   ├── OAuthController.ts
+│   │   ├── PlantController.ts
+│   │   └── UserController.ts
+│   ├── models/             # Active Record models
+│   │   ├── Plant.ts
+│   │   ├── User.ts
+│   │   └── Asset.ts
+│   ├── middlewares/        # auth, rateLimit, csrf
+│   ├── services/           # DB, Logger, Auth, GoogleAuth
+│   ├── authorization/      # RBAC gates & policies
+│   ├── validators/         # Input validation
+│   └── requests/           # Form Request classes
+├── routes/
+│   └── web.ts              # Semua route aplikasi
+├── migrations/             # Knex migrations
+├── seeds/                  # Database seeders
+├── resources/js/
+│   ├── Pages/
+│   │   ├── encyclopedia/   # Katalog publik & detail tanaman
+│   │   ├── admin/          # Dashboard & manajemen tanaman
+│   │   ├── auth/           # Login & register
+│   │   ├── profile.svelte
+│   │   └── users.svelte
+│   └── Components/
+├── public/                 # Static assets
+├── storage/                # File uploads (gambar tanaman)
+└── server.ts               # Entry point
+```
+
+---
+
+## Routes
+
+### Publik
+
+| Method | Path | Keterangan |
+|--------|------|-----------|
+| GET | `/` | Halaman katalog ensiklopedia |
+| GET | `/plants/data` | JSON: data tanaman untuk katalog |
+| GET | `/plants/:slug` | Halaman detail tanaman (target QR code) |
+
+### Autentikasi
+
+| Method | Path | Keterangan |
+|--------|------|-----------|
+| GET | `/login` | Halaman login |
+| POST | `/login` | Proses login |
+| GET | `/register` | Halaman registrasi |
+| POST | `/register` | Proses registrasi |
+| POST | `/logout` | Logout |
+| GET | `/google/redirect` | Redirect OAuth Google |
+| GET | `/google/callback` | Callback OAuth Google |
+
+### Admin (Auth required)
+
+| Method | Path | Keterangan |
+|--------|------|-----------|
+| GET | `/admin/dashboard` | Halaman dashboard |
+| GET | `/admin/dashboard/stats` | JSON: statistik dashboard |
+| GET | `/admin/plants` | Halaman daftar tanaman |
+| GET | `/admin/plants/create` | Halaman tambah tanaman |
+| GET | `/admin/plants/data` | JSON: data tanaman admin |
+| POST | `/admin/plants` | Tambah tanaman |
+| POST | `/admin/plants/upload-image` | Upload gambar tanaman |
+| GET | `/admin/plants/:id/edit` | Halaman edit tanaman |
+| GET | `/admin/plants/:id/qr` | Generate QR code |
+| PUT | `/admin/plants/:id` | Update tanaman |
+| DELETE | `/admin/plants/:id` | Hapus tanaman |
+| GET | `/admin/export/excel` | Export semua tanaman ke Excel |
+| GET | `/admin/export/word/:id` | Export detail tanaman ke Word |
+| POST | `/admin/backup/drive` | Backup ke Google Drive |
+| GET | `/admin/users` | Halaman manajemen pengguna |
+| POST | `/admin/users` | Tambah pengguna |
+| PUT | `/admin/users/:id` | Update pengguna |
+| DELETE | `/admin/users` | Hapus pengguna |
+
+---
+
+## Database
+
+| Tabel | Keterangan |
+|-------|-----------|
+| `users` | Akun pengguna |
+| `sessions` | Session login |
+| `password_reset_tokens` | Token reset password |
+| `assets` | File yang diupload |
+| `roles` | Peran RBAC |
+| `permissions` | Izin RBAC |
+| `role_permissions` | Relasi role-permission |
+| `user_roles` | Relasi user-role |
+| `plants` | Data tanaman ensiklopedia |
+
+### Skema `plants`
+
+| Kolom | Tipe | Keterangan |
+|-------|------|-----------|
+| `id` | string | UUID primary key |
+| `name_local` | string | Nama lokal/umum tanaman |
+| `name_latin` | string | Nama latin/ilmiah |
+| `slug` | string | Slug unik (URL + QR target) |
+| `category` | enum | `obat` / `hias` / `pangan` |
+| `description` | text | Deskripsi tanaman |
+| `fun_fact` | text | Fakta menarik (opsional) |
+| `location_at_school` | string | Lokasi tanaman di sekolah |
+| `image` | string | Path gambar |
+| `status` | enum | `draft` / `published` |
+| `validated_source` | boolean | Validasi sumber |
+| `validated_language` | boolean | Validasi bahasa |
+| `validated_photo` | boolean | Validasi foto |
+| `view_count` | integer | Jumlah kunjungan halaman |
+
+---
+
+## Scripts
+
+| Script | Keterangan |
+|--------|-----------|
+| `npm run dev` | Development server dengan hot reload |
+| `npm run build` | Build untuk production |
+| `npm start` | Jalankan production server |
+| `npm run test` | Jalankan test |
+| `npm run lint` | TypeScript type check |
+
+---
+
+## CLI Commands
+
+```bash
+# Database
+node nara db:migrate        # Jalankan migrasi pending
+node nara db:rollback       # Rollback batch terakhir
+node nara db:fresh --seed   # Reset + re-migrate + seed
+node nara db:status         # Cek status migrasi
+
+# Generate
+node nara make:controller NamaController
+node nara make:model NamaModel
+node nara make:migration nama_migration
+
+# Dev
+node nara generate:types    # Sync types ke frontend
+node nara lint              # TypeScript check
+node nara doctor            # Cek kesehatan proyek
+```
+
+---
+
+## Deployment
+
+```bash
+# Build
+npm run build
+
+# Set production env
+NODE_ENV=production
+LOG_LEVEL=info
+
+# Migrasi
+node nara db:migrate
+
+# Jalankan
+npm start
+```
+
+### Docker
+
+```bash
+docker build -t agropedia .
+docker run -p 5555:5555 agropedia
+```
+
+---
+
+## Built With
+
+Agropedia dibangun di atas **[Nara](https://github.com/MasRama/nara)** — TypeScript web framework yang mengkombinasikan HyperExpress, Svelte 5, dan Inertia.js untuk aplikasi full-stack modern dengan performa tinggi.
+
+---
+
+## License
+
+ISC

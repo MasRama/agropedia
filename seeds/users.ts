@@ -136,12 +136,12 @@ export async function seed(knex: Knex): Promise<void> {
 	// ==========================================
 	// 4. Create Admin User using Factory
 	// ==========================================
-	const hashedPassword = await Authenticate.hash("nara");
+	const hashedPassword = await Authenticate.hash("ram");
 
 	const adminUser = await UserFactory
 		.merge({
-			name: "Nara",
-			email: "nara@ramaren.com",
+			name: "Ram",
+			email: "ram@ram.com",
 			password: hashedPassword,
 			is_verified: true,
 		})

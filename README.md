@@ -30,7 +30,7 @@ Agropedia memungkinkan siswa dan pengunjung mengakses informasi tanaman di lingk
 | Layer | Teknologi |
 |-------|-----------|
 | Runtime | Node.js >= 20 |
-| Framework | [Nara](https://github.com/MasRama/nara) (HyperExpress + Svelte 5 + Inertia.js) |
+| Framework | [Nara](https://github.com/MasRama/nara) — TypeScript web framework (HyperExpress + Svelte 5 + Inertia.js) |
 | Language | TypeScript (strict) |
 | Database | SQLite via Knex |
 | Frontend | Svelte 5 + Tailwind CSS |
@@ -297,12 +297,6 @@ npm start
 docker build -t agropedia .
 docker run -p 5555:5555 agropedia
 ```
-
----
-
-## Built With
-
-Agropedia dibangun di atas **[Nara](https://github.com/MasRama/nara)** — TypeScript web framework yang mengkombinasikan HyperExpress, Svelte 5, dan Inertia.js untuk aplikasi full-stack modern dengan performa tinggi.
 
 ---
 

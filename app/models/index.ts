@@ -14,3 +14,4 @@ export { PasswordResetToken, PasswordResetTokenRecord, CreatePasswordResetTokenD
 export { Asset, AssetRecord, CreateAssetData, UpdateAssetData } from "./Asset";
 export { Role, RoleRecord, CreateRoleData, UpdateRoleData } from "./Role";
 export { Permission, PermissionRecord, CreatePermissionData, UpdatePermissionData } from "./Permission";
+export { Plant, PlantRecord, PlantCategory, PlantStatus, CreatePlantData, UpdatePlantData } from "./Plant";

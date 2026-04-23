@@ -249,3 +249,32 @@ export const SUCCESS_MESSAGES = {
   LOGIN_SUCCESS: 'Login berhasil',
   LOGOUT_SUCCESS: 'Logout berhasil',
 } as const;
+
+// ============================================
+// Plant / Agropedia
+// ============================================
+
+export const PLANT = {
+  CATEGORIES: ['obat', 'hias', 'pangan'] as const,
+  STATUSES: ['draft', 'published'] as const,
+  MAX_DESCRIPTION_LENGTH: 2000,
+  MAX_FUN_FACT_LENGTH: 500,
+  IMAGE_DIR: 'plants',
+  QR_SIZE: 300,
+} as const;
+
+// ============================================
+// Plant Error & Success Messages
+// ============================================
+
+export const PLANT_MESSAGES = {
+  CREATED: 'Tanaman berhasil ditambahkan',
+  UPDATED: 'Tanaman berhasil diperbarui',
+  DELETED: 'Tanaman berhasil dihapus',
+  PUBLISHED: 'Tanaman berhasil dipublish',
+  DRAFTED: 'Tanaman berhasil disimpan sebagai draft',
+  NOT_FOUND: 'Tanaman tidak ditemukan',
+  SLUG_EXISTS: 'Nama latin sudah digunakan',
+  EXPORT_SUCCESS: 'Data berhasil diekspor',
+  BACKUP_SUCCESS: 'Backup ke Google Drive berhasil',
+} as const;

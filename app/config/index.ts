@@ -19,6 +19,8 @@ export {
   HTTP_STATUS,
   ERROR_MESSAGES,
   SUCCESS_MESSAGES,
+  PLANT,
+  PLANT_MESSAGES,
 } from './constants';
 
 // Environment

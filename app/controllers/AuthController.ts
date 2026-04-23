@@ -30,9 +30,9 @@ class AuthController extends BaseController {
     if (request.cookies.auth_id) {
       const isInertia = request.headers['x-inertia'];
       if (isInertia) {
-        return response.setHeader('X-Inertia-Location', '/dashboard').redirect("/dashboard");
+        return response.setHeader('X-Inertia-Location', '/admin/dashboard').redirect("/admin/dashboard");
       }
-      return response.redirect("/dashboard");
+      return response.redirect("/admin/dashboard");
     }
     this.requireInertia(response);
     return response.inertia("auth/register");

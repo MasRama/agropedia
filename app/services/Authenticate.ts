@@ -95,13 +95,13 @@ class Authenticate {
       if (isInertia) {
          return response
             .cookie(SESSION_COOKIE_NAME, token, SESSION_EXPIRY_MS, getSecureCookieOptions())
-            .setHeader('X-Inertia-Location', '/dashboard')
-            .redirect("/dashboard");
+            .setHeader('X-Inertia-Location', '/admin/dashboard')
+            .redirect("/admin/dashboard");
       }
 
       response
          .cookie(SESSION_COOKIE_NAME, token, SESSION_EXPIRY_MS, getSecureCookieOptions())
-         .redirect("/dashboard");
+         .redirect("/admin/dashboard");
    }
 
    /**

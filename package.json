@@ -1,11 +1,11 @@
 {
-  "name": "nara",
+  "name": "agropedia",
   "version": "1.2.11",
   "private": true,
   "workspaces": [
     "packages/*"
   ],
-  "description": "Nara is a high-performance TypeScript web framework combining HyperExpress, Svelte 5, and Inertia.js. Features include type-safe routing, comprehensive security (CSRF, rate limiting, login throttling), structured logging with Pino, graceful shutdown, and a powerful CLI with 21+ commands for scaffolding, database management, and project health checks.",
+  "description": "Agropedia adalah ensiklopedia digital tanaman sekolah yang terintegrasi dengan QR code untuk mendukung program Adiwiyata.",
   "main": "server.ts",
   "scripts": {
     "dev": "clear && rm -rf dist && rm -rf build && npx concurrently 'vite'  'sleep 1 && npx nodemon --legacy-watch'",
@@ -30,7 +30,9 @@
     "compression": "^1.8.1",
     "cors": "^2.8.5",
     "dayjs": "^1.11.13",
+    "docx": "^9.6.1",
     "dotenv": "^16.4.5",
+    "exceljs": "^4.4.0",
     "googleapis": "^144.0.0",
     "hashids": "^2.3.0",
     "hyper-express": "github:MasRama/hyper-express",
@@ -43,6 +45,7 @@
     "pino": "^10.1.0",
     "pino-pretty": "^13.1.2",
     "pino-roll": "^4.0.0",
+    "qrcode": "^1.5.4",
     "sharp": "^0.34.4",
     "svelte-sonner": "^1.1.0",
     "tailwind-merge": "^3.5.0",
@@ -56,6 +59,7 @@
     "@types/compression": "^1.8.1",
     "@types/cors": "^2.8.19",
     "@types/node": "^22.7.9",
+    "@types/qrcode": "^1.5.6",
     "@vitest/coverage-v8": "^4.1.4",
     "autoprefixer": "^10.4.20",
     "concurrently": "^9.0.1",

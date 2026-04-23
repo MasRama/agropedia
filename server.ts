@@ -1,10 +1,9 @@
 /**
- * Nara Server Entrypoint
- * 
+ * Agropedia Server Entrypoint
+ *
  * Minimal entry point that bootstraps the application using the NaraApp kernel.
- * All server configuration, middlewares, error handling, and graceful shutdown
- * are managed by the App abstraction in @core.
- * 
+ * Ensiklopedia Digital Tanaman Sekolah - Mendukung Program Adiwiyata
+ *
  * @see app/core/App.ts for the full implementation
  */
 

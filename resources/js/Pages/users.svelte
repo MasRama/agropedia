@@ -1,20 +1,13 @@
 <script lang="ts">
-  import { fly } from 'svelte/transition';
   import { page as inertiaPage, router } from '@inertiajs/svelte';
-  import Header from '../Components/Header.svelte';
   import UserModal from '../Components/UserModal.svelte';
-  import Pagination from '../Components/Pagination.svelte';
+  import AdminLayout from '../Components/AdminLayout.svelte';
   import axios from 'axios';
   import { api } from '$lib/api';
   import { Toast } from '$lib/toast';
   import type { User, UserForm, PaginationMeta } from '../types';
   import { createEmptyUserForm, userToForm } from '../types';
-  import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '$lib/components/ui/table';
-  import { Badge } from '$lib/components/ui/badge';
-  import { Avatar, AvatarFallback } from '$lib/components/ui/avatar';
-  import { Button } from '$lib/components/ui/button';
-  import { Alert, AlertDescription } from '$lib/components/ui/alert';
-  import { Users } from 'lucide-svelte';
+  import { Users, UserPlus, Search, Pencil, Trash2, ShieldCheck, Clock } from 'lucide-svelte';
 
   interface Props {
     users?: User[];
@@ -28,13 +21,13 @@
     filter?: string;
   }
 
-  let { 
-    users = [], 
-    total = 0, 
-    page = 1, 
-    limit = 10, 
-    totalPages = 1, 
-    hasNext = false, 
+  let {
+    users = [],
+    total = 0,
+    page = 1,
+    limit = 10,
+    totalPages = 1,
+    hasNext = false,
     hasPrev = false,
     search = '',
     filter = 'all'
@@ -44,8 +37,8 @@
 
   let paginationMeta = $derived({ total, page, limit, totalPages, hasNext, hasPrev } as PaginationMeta);
 
-  let showUserModal: boolean = $state(false);
-  let isSubmitting: boolean = $state(false);
+  let showUserModal = $state(false);
+  let isSubmitting = $state(false);
   let mode: 'create' | 'edit' = $state('create');
   let form: UserForm = $state(createEmptyUserForm());
 
@@ -85,164 +78,160 @@
     };
 
     const result = mode === 'create'
-      ? await api(() => axios.post('/users', payload))
-      : await api(() => axios.put(`/users/${formData.id}`, payload));
+      ? await api(() => axios.post('/admin/users', payload))
+      : await api(() => axios.put(`/admin/users/${formData.id}`, payload));
 
     if (result.success) {
       closeUserModal();
-      router.visit('/users', { preserveScroll: true, preserveState: true });
+      router.visit('/admin/users', { preserveScroll: true, preserveState: true });
     }
 
     isSubmitting = false;
   }
 
   async function deleteUser(id: string): Promise<void> {
-    if (!confirm('Yakin ingin menghapus user ini?')) {
-      return;
-    }
+    if (!confirm('Yakin ingin menghapus pengguna ini?')) return;
 
     isSubmitting = true;
-
-    const result = await api(() => axios.delete('/users', { data: { ids: [id] } }));
-
+    const result = await api(() => axios.delete('/admin/users', { data: { ids: [id] } }));
     if (result.success) {
-      router.visit('/users', { preserveScroll: true, preserveState: true });
+      router.visit('/admin/users', { preserveScroll: true, preserveState: true });
     }
-
     isSubmitting = false;
   }
 </script>
 
-<Header group="users" />
+<AdminLayout title="Pengguna">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div>
+      <p class="text-sm text-gray-500 dark:text-gray-400">Total {total} pengguna terdaftar</p>
+    </div>
+    {#if currentUser?.roles?.includes('admin')}
+      <button
+        onclick={openCreateUser}
+        disabled={isSubmitting}
+        class="inline-flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-xl font-semibold text-sm transition-colors disabled:opacity-50 cursor-pointer"
+      >
+        <UserPlus class="w-4 h-4" />
+        Tambah Pengguna
+      </button>
+    {/if}
+  </div>
 
-<div class="min-h-screen bg-background text-foreground font-body transition-colors duration-500">
-
-  <section class="relative px-6 sm:px-12 lg:px-24 pt-28 pb-16">
-    <div class="max-w-[90rem] mx-auto">
-
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10" in:fly={{ y: 20, duration: 800 }}>
-        <div>
-          <span class="block text-xs font-mono-accent font-semibold uppercase tracking-widest text-primary mb-3">Management</span>
-          <h1 class="text-4xl sm:text-5xl font-heading font-bold tracking-tighter" style="font-feature-settings: 'ss01'">Users</h1>
-        </div>
-
-        <div class="flex items-center gap-4">
-          <div class="text-right">
-            <p class="text-[10px] font-mono-accent uppercase tracking-widest text-muted-foreground mb-1">Total</p>
-            <p class="text-3xl font-heading font-bold tracking-tighter">{total}</p>
-          </div>
-
-          <div class="h-10 w-px bg-border"></div>
-
-          {#if currentUser && currentUser.roles?.includes('admin')}
-            <Button
-              class="rounded-full px-6 font-heading font-semibold text-sm"
-              onclick={openCreateUser}
-              disabled={isSubmitting}
-            >
-              Add User
-            </Button>
-          {/if}
-        </div>
+  <div class="bg-white dark:bg-gray-800 rounded-2xl border border-green-100 dark:border-gray-700 overflow-hidden shadow-sm">
+    {#if users && users.length > 0}
+      <div class="grid grid-cols-12 gap-4 px-6 py-3 bg-green-50 dark:bg-gray-700/50 border-b border-green-100 dark:border-gray-700 text-xs font-semibold text-green-700 dark:text-gray-400 uppercase tracking-wider">
+        <div class="col-span-5">Pengguna</div>
+        <div class="col-span-2 hidden sm:block">Status</div>
+        <div class="col-span-2 hidden sm:block">Role</div>
+        <div class="col-span-3 text-right">Aksi</div>
       </div>
 
-      <div class="bg-card border border-border rounded-2xl overflow-hidden mb-8" in:fly={{ y: 20, duration: 800, delay: 150 }}>
-        {#if users && users.length}
-          <Table>
-            <TableHeader>
-              <TableRow class="border-border">
-                <TableHead class="font-mono-accent text-[10px] uppercase tracking-widest text-muted-foreground">User</TableHead>
-                <TableHead class="font-mono-accent text-[10px] uppercase tracking-widest text-muted-foreground">Status</TableHead>
-                <TableHead class="font-mono-accent text-[10px] uppercase tracking-widest text-muted-foreground">Role</TableHead>
-                <TableHead class="font-mono-accent text-[10px] uppercase tracking-widest text-muted-foreground text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {#each users as userItem}
-                <TableRow class="border-border hover:bg-muted/30 transition-colors duration-150">
-                  <TableCell>
-                    <div class="flex items-center gap-3">
-                      <Avatar class="w-8 h-8">
-                        <AvatarFallback class="text-xs font-mono-accent bg-secondary text-foreground">
-                          {userItem.name.charAt(0).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <div class="text-sm font-heading font-semibold">{userItem.name}</div>
-                        <div class="text-xs font-mono-accent text-muted-foreground">{userItem.email}</div>
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    {#if userItem.is_verified}
-                      <span class="font-mono-accent text-[10px] px-2.5 py-1 bg-primary/10 border border-primary/20 rounded-full text-primary">Verified</span>
-                    {:else}
-                      <span class="font-mono-accent text-[10px] px-2.5 py-1 bg-secondary rounded-full text-muted-foreground">Pending</span>
-                    {/if}
-                  </TableCell>
-                  <TableCell>
-                    <div class="flex items-center gap-2">
-                      <span class="inline-flex h-1.5 w-1.5 rounded-full {userItem.roles?.includes('admin') ? 'bg-primary' : 'bg-border'}"></span>
-                      <span class="text-xs font-mono-accent text-muted-foreground">{userItem.roles?.includes('admin') ? 'Admin' : 'User'}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell class="text-right">
-                    {#if currentUser && currentUser.roles?.includes('admin')}
-                      <div class="flex justify-end gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          class="rounded-full text-xs font-heading font-medium px-4 hover:border-primary/40 hover:text-primary transition-colors duration-200"
-                          onclick={() => openEditUser(userItem)}
-                          disabled={isSubmitting}
-                        >
-                          Edit
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          class="rounded-full text-xs font-heading font-medium px-4 text-destructive hover:bg-destructive/10 hover:text-destructive transition-colors duration-200"
-                          onclick={() => deleteUser(userItem.id)}
-                          disabled={isSubmitting}
-                        >
-                          Delete
-                        </Button>
-                      </div>
-                    {/if}
-                  </TableCell>
-                </TableRow>
-              {/each}
-            </TableBody>
-          </Table>
-        {:else}
-          <div class="flex flex-col items-center justify-center py-20 px-8 text-center">
-            <div class="w-12 h-12 rounded-2xl bg-secondary flex items-center justify-center mb-5">
-              <Users class="h-5 w-5 text-muted-foreground" />
+      {#each users as userItem}
+        <div class="grid grid-cols-12 gap-4 px-6 py-4 border-b border-green-50 dark:border-gray-700/50 last:border-0 hover:bg-green-50/50 dark:hover:bg-gray-700/30 transition-colors items-center">
+          <div class="col-span-9 sm:col-span-5 flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-green-100 dark:bg-green-900/40 border-2 border-green-200 dark:border-green-800 flex items-center justify-center text-green-700 dark:text-green-400 font-bold text-sm shrink-0">
+              {userItem.name.charAt(0).toUpperCase()}
             </div>
-            <h3 class="text-base font-heading font-semibold mb-2">No users yet</h3>
-            <p class="text-sm text-muted-foreground font-body mb-6 max-w-xs">Start by adding your first user to the system.</p>
-            {#if currentUser && currentUser.roles?.includes('admin')}
-              <Button class="rounded-full px-6 font-heading font-semibold text-sm" onclick={openCreateUser}>
-                Add First User
-              </Button>
+            <div class="min-w-0">
+              <p class="font-semibold text-sm text-green-900 dark:text-gray-100 truncate">{userItem.name}</p>
+              <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{userItem.email}</p>
+            </div>
+          </div>
+
+          <div class="col-span-2 hidden sm:flex items-center">
+            {#if userItem.is_verified}
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-400">
+                <ShieldCheck class="w-3 h-3" />
+                Verified
+              </span>
+            {:else}
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400">
+                <Clock class="w-3 h-3" />
+                Pending
+              </span>
             {/if}
           </div>
+
+          <div class="col-span-2 hidden sm:flex items-center">
+            <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold {userItem.roles?.includes('admin') ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400'}">
+              {userItem.roles?.includes('admin') ? 'Admin' : 'User'}
+            </span>
+          </div>
+
+          <div class="col-span-3 flex items-center justify-end gap-2">
+            {#if currentUser?.roles?.includes('admin')}
+              <button
+                onclick={() => openEditUser(userItem)}
+                disabled={isSubmitting}
+                class="p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-green-100 dark:hover:bg-gray-700 hover:text-green-700 dark:hover:text-green-400 transition-colors disabled:opacity-50 cursor-pointer"
+                title="Edit"
+              >
+                <Pencil class="w-4 h-4" />
+              </button>
+              <button
+                onclick={() => deleteUser(userItem.id)}
+                disabled={isSubmitting}
+                class="p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 dark:hover:text-red-400 transition-colors disabled:opacity-50 cursor-pointer"
+                title="Hapus"
+              >
+                <Trash2 class="w-4 h-4" />
+              </button>
+            {/if}
+          </div>
+        </div>
+      {/each}
+
+      {#if totalPages > 1}
+        <div class="px-6 py-4 border-t border-green-50 dark:border-gray-700 flex items-center justify-between">
+          <span class="text-xs text-gray-500 dark:text-gray-400">
+            Halaman {page} dari {totalPages} ({total} total)
+          </span>
+          <div class="flex items-center gap-2">
+            <button
+              disabled={!hasPrev}
+              onclick={() => router.visit(`/admin/users?page=${page - 1}`, { preserveState: true })}
+              class="px-3 py-1.5 rounded-lg text-sm font-medium border border-green-200 dark:border-gray-600 text-green-700 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            >
+              ←
+            </button>
+            <button
+              disabled={!hasNext}
+              onclick={() => router.visit(`/admin/users?page=${page + 1}`, { preserveState: true })}
+              class="px-3 py-1.5 rounded-lg text-sm font-medium border border-green-200 dark:border-gray-600 text-green-700 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            >
+              →
+            </button>
+          </div>
+        </div>
+      {/if}
+
+    {:else}
+      <div class="flex flex-col items-center justify-center py-16 px-8 text-center">
+        <div class="w-16 h-16 rounded-2xl bg-green-50 dark:bg-gray-700 flex items-center justify-center mb-4 border border-green-100 dark:border-gray-600">
+          <Users class="w-8 h-8 text-green-300 dark:text-gray-500" />
+        </div>
+        <h3 class="font-heading font-bold text-lg text-green-900 dark:text-gray-100 mb-2">Belum ada pengguna</h3>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mb-6 max-w-xs">Tambahkan pengguna pertama untuk mulai mengelola akses sistem.</p>
+        {#if currentUser?.roles?.includes('admin')}
+          <button
+            onclick={openCreateUser}
+            class="inline-flex items-center gap-2 px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-xl font-semibold text-sm transition-colors cursor-pointer"
+          >
+            <UserPlus class="w-4 h-4" />
+            Tambah Pengguna
+          </button>
         {/if}
       </div>
+    {/if}
+  </div>
+</AdminLayout>
 
-      <div in:fly={{ y: 10, duration: 600, delay: 300 }}>
-        <Pagination meta={paginationMeta} />
-      </div>
-
-    </div>
-  </section>
-
-  <UserModal
-    show={showUserModal}
-    {mode}
-    {form}
-    {isSubmitting}
-    on:close={closeUserModal}
-    on:submit={handleSubmit}
-  />
-</div>
+<UserModal
+  show={showUserModal}
+  {mode}
+  {form}
+  {isSubmitting}
+  on:close={closeUserModal}
+  on:submit={handleSubmit}
+/>
